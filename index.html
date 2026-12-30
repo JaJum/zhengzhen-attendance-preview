@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>正臻考勤 · 交互预览</title><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<style>
+:root{--ink:#171a1d;--muted:#68717a;--line:#e6e9eb;--brand:#08685c;--warn:#ae5815;--soft:#eaf5f1}
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7f8;color:var(--ink);font:14px/1.55 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;max-width:100%;border:1px solid #dce0e2;border-radius:8px;padding:8px 13px;background:white;min-height:38px}
+button,select{cursor:pointer}button:hover:not(:disabled),select:hover{background-color:#f2f5f5}
+button:disabled{cursor:default}:focus-visible{outline:3px solid #84c4b9;outline-offset:2px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;font-weight:500}
+[hidden]{display:none!important}button svg,.actions>svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+header{background:white;border-bottom:1px solid var(--line)}
+main,nav{width:min(1152px,92%);margin:auto}
+nav,.brand,.flex,.actions,.rule,.shiftLabels,.punches,.stampPair{display:flex;align-items:center}
+nav,.flex,.shiftLabels{justify-content:space-between}
+nav{height:76px}.brand{font-size:22px;letter-spacing:.8px;font-weight:700;color:#101112;gap:11px;white-space:nowrap}
+.mark{width:44px;height:39px;position:relative;overflow:hidden;display:block}
+.mark img{position:absolute;width:454.5455%;height:auto;left:-186.364%;top:-182.05%;display:block}
+.tag{color:var(--muted);font-size:12px;letter-spacing:0;font-weight:400;padding:2px 8px;border-radius:5px;background:#f2f4f5}
+.actions{gap:10px}.plain,select#who,.ghost{border:0;background:transparent;padding:5px 8px;color:#374048}
+.separator{height:19px;width:1px;background:var(--line);margin:0 4px}
+main{padding:26px 0 40px}
+.dayOverview,article,dialog{background:#fff;border:1px solid #e3e6e8;border-radius:14px}
+.dayOverview{display:grid;grid-template-columns:205px minmax(0,1fr) 180px;align-items:center;gap:5%;padding:26px 32px}
+.date{font-weight:500;color:#535b63;letter-spacing:.25px}
+.time{font:600 43px/1.2 'Segoe UI',Arial,sans-serif;letter-spacing:-1px;font-variant-numeric:tabular-nums;margin:5px 0 3px}
+.time span{font-size:.64em;color:#788187;font-weight:450;margin-left:2px}
+#last,small,label,.sub,.link{color:var(--muted);font-size:13px}
+#last{margin:0}.shiftLabels{gap:10px}.shiftLabels div{display:grid;gap:3px}
+.shiftLabels strong{font-weight:600;letter-spacing:.1px;font-size:16px}
+.track{height:19px;margin:17px 0 0;background:repeating-linear-gradient(90deg,#c1c9ca 0 1px,transparent 1px 2%) left bottom/100% 6px no-repeat,repeating-linear-gradient(90deg,#8b9999 0 1px,transparent 1px 10%) left bottom/100% 12px no-repeat;border-bottom:1px solid #c8d0d2;position:relative;border-right:1px solid #c8d0d2}
+.track:before{display:block;content:"";position:absolute;bottom:-1px;left:0;width:var(--elapsed,0);height:2px;background:var(--brand)}
+.track i{background:var(--brand);width:2px;position:absolute;left:var(--elapsed,0);bottom:0;height:17px}
+.track i:after{content:"";position:absolute;top:-2px;left:-3px;width:8px;height:8px;background:var(--brand);border-radius:50%}
+.scan{display:grid;justify-items:center;gap:6px}
+.primary{background:var(--brand);color:white;border-color:var(--brand)}
+.primary:hover:not(:disabled){background-color:#075348}
+#punch{font-size:16px;gap:10px;width:100%;height:48px;border-radius:9px}#punch svg{width:21px;height:21px}
+.link{padding:2px 8px;min-height:26px;background:none;border:0;font-weight:400}
+.actions .primary{background:#1e2327;border-color:#1e2327}.actions .primary:hover:not(:disabled){background:#373e43}
+.heading{margin:30px 0 16px}.heading h2{font-size:22px;letter-spacing:.5px}h2,h3{margin:0}h3{font-size:17px}
+#month{font-weight:500;min-width:154px;cursor:pointer}
+.cards{display:grid;grid-template-columns: .91fr 1.09fr;gap:20px;align-items:start}
+article{min-width:0;padding:0 24px}.section-head{height:68px;gap:10px}
+.ghost{color:var(--brand);font-size:13px;min-height:32px;font-weight:500}
+.stat{display:grid;grid-template-columns:1fr 1fr 1fr;padding:10px 0 25px;color:var(--muted);font-size:13px}
+.stat>div+div{border-left:1px solid var(--line);padding-left:25%}
+.stat b{display:block;font-size:32px;color:var(--ink);font-weight:600;line-height:1.17;margin-top:8px}
+.stat .attention b,.warn{color:var(--warn)}
+table{width:100%;border-collapse:collapse;text-align:right}th{font-weight:400;font-size:13px;color:var(--muted);background:#f6f7f8}
+td,th{padding:12px 9px}td:first-child,th:first-child{text-align:left}td:first-child button{border:0;background:none;min-height:30px;font-weight:600;padding:0}
+td:first-child button:after{content:"›";color:#899399;margin-left:2px}
+tr[data-active=true]{background:var(--soft)}tr[data-active=true] button{color:var(--brand)}
+td{border-bottom:1px solid var(--line);font-size:15px}
+.alertNum{color:var(--warn);font-weight:600}
+#rule{padding:16px 8px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+#rule:before,.state:before{content:'';height:6px;width:6px;border-radius:50%;background:#a3adaa}
+.state{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}.state:before{background:#4b9388}.state.warn{color:var(--warn)}.warn:before{background:#d88730}
+.line{padding:16px 0 18px;border-top:1px solid var(--line)}.who{display:flex;gap:14px;align-items:center}.who strong{font-size:15px;font-weight:600}
+#detail{max-height:470px;overflow:auto;scrollbar-width:thin;scrollbar-color:#cfd5d6 transparent}
+.entry,.supplement{border:0;min-height:28px;font-size:14px;border-radius:4px;padding:2px 3px;font-weight:400}
+.entry{background:transparent;gap:5px}.entry i{font-size:12px;color:var(--brand);font-style:normal}.entry.out i{color:#747e88}
+.punches{margin:7px 0 0 -3px;gap:5px 14px;flex-wrap:wrap}
+.stampPair{gap:4px}.stampPair+.stampPair{border-left:1px solid var(--line);padding-left:12px}
+.supplement{color:var(--brand);font-size:13px;background:transparent;padding:1px 6px;min-height:26px}
+.empty{text-align:center;color:var(--muted);padding:48px 0}
+#issue{font-size:13px;color:#424c55;font-weight:400}
+#issue:before{content:'';width:13px;height:13px;border:1px solid #b5bdc0;border-radius:4px}
+#issue[aria-pressed=true]:before{content:'✓';font-size:11px;line-height:13px;text-align:center;background:var(--brand);color:white;border-color:var(--brand)}
+footer{margin-top:19px;font-size:12px;color:#727b81}
+dialog{width:min(420px,92%);box-shadow:0 16px 42px #152d3020;color:inherit;padding:26px}
+dialog::backdrop{background:#0b1b2460}dialog label{display:block;margin:14px 0}
+dialog input,dialog select{display:block;color:var(--ink);width:100%;margin-top:4px}dialog .actions{margin-top:22px;justify-content:end}
+dialog .rule{flex-wrap:wrap;gap:10px}dialog .rule label{max-width:48%;flex:1;min-width:120px;margin:3px 0}
+.msg{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#161a1e;color:white;padding:12px 19px;border-radius:10px;width:max-content;max-width:94%;z-index:2}.err{color:var(--warn)}
+@media(max-width:1040px){
+ .cards{grid-template-columns: .84fr 1.16fr;gap:14px}article{padding:0 16px}.dayOverview{grid-template-columns:184px 1fr 165px;gap:3%;padding:24px}.time{font-size:38px}
+ td,th{padding:10px 5px}.stampPair+.stampPair{padding-left:5px}.punches{gap:3px 5px}.entry{gap:3px}.shiftLabels strong{font-size:14px}
+}
+@media(max-width:860px){
+ .cards{grid-template-columns:1fr}.dayOverview{grid-template-columns:1fr auto;gap:16px}.schedule{grid-column:1/-1;grid-row:2}.shiftLabels div{display:flex;align-items:center;gap:7px}
+ .tag{display:none}.scan{width:160px}.heading{margin:22px 0 14px}.stat>div+div{padding-left:20%}#detail{max-height:none}
+}
+@media(max-width:590px){
+ nav{height:62px}.brand{font-size:18px;gap:7px;letter-spacing:0}.mark{width:34px;height:30px}.mark img{top:-182.9%}
+ .plain span,.separator,.heading h2{display:none}.plain svg{width:19px;height:19px}select#who{font-size:13px;padding:4px;max-width:130px}
+ .actions{gap:6px}.heading .actions{width:100%}#month{margin-right:auto;min-width:0;width:135px}
+ .heading button,.heading input{padding:7px 10px;gap:5px;font-size:13px}.heading button svg{width:15px;height:15px}
+ main{padding-top:15px}.dayOverview{padding:19px 16px;gap:16px 6px}.scan{width:auto;align-items:end;gap:4px}.time{font-size:34px}.date,#last{font-size:12px}
+ #punch{padding:9px 12px;height:43px;font-size:14px;gap:6px}#punch svg{width:17px;height:17px}.link{font-size:12px}
+ .shiftLabels div{display:grid;gap:0}.shiftLabels strong{font-size:14px}.shiftLabels small{font-size:12px}
+ .schedule{display:flex;flex-direction:column-reverse;gap:11px}.track{margin-top:0}.stat b{font-size:27px}.stat{padding:6px 0 19px}
+ .section-head{height:58px}.stat>div+div{padding-left:14%}td,th{font-size:13px;padding:10px 5px}#rule{padding:13px 4px}.punches{gap:5px 12px}.line{padding:14px 0}
+ .stampPair+.stampPair{padding-left:0;border:0}.stampPair{gap:0}.entry{font-size:13px}
+}
+@media(max-width:380px){#punch{padding:8px;font-size:13px}.time{font-size:30px}.heading button{padding:7px}.heading button svg{display:none}.stat{font-size:12px}.shiftLabels strong{font-size:12px}}
+.calTools,.calKey,.calGrid,.calHead{display:flex;align-items:center}
+.calHead,.calKey{justify-content:space-between}.calHead{margin-top:15px}.calTools{gap:2px}
+.calTools button{border:0;color:var(--brand);padding:0 9px;min-height:32px;font-size:13px}
+.calTools button.arrow{font-size:24px;line-height:1;color:var(--ink)}
+.calTools button:disabled{color:#c1c6ca}
+.calGrid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px 0}
+.calGrid small{color:var(--muted);font-weight:500;line-height:34px;font-size:13px}
+.calGrid .day{justify-self:center;width:38px;height:38px;position:relative;border:0;border-radius:50%;font-size:15px;padding:0;line-height:1}
+.day.today{background:var(--soft);color:var(--brand);font-weight:700}
+.day[aria-pressed=true]{background:var(--brand);color:white}
+.day[aria-pressed=true]:hover{background:#09554b}
+.day:disabled{color:#c2c6ca}
+.day.ok:after,.day.issue:after,.calKey span:before{content:'';width:5px;height:5px;border-radius:50%;background:#108475}
+.day.ok:after,.day.issue:after{position:absolute;bottom:3px}
+.day.issue:after,.calKey span.issue:before{background:#d77a28}
+.day[aria-pressed=true]:after{background:white}
+.calKey{padding:7px 2px;color:var(--muted);font-size:12px;gap:16px;border-bottom:1px solid var(--line);margin:6px 0 16px;min-height:48px}
+.calKey span:before{display:inline-block;margin:0 6px 3px 0}
+.calKey small,.calKey .ghost{margin-left:auto;font-size:12px}
+#detail{max-height:675px}.section-head{height:58px}
+.stat{margin:16px 0 4px;padding:18px 0 16px;border-top:1px solid var(--line)}
+.stat b{font-size:28px}
+#title{overflow-wrap:anywhere}#detailTitle{gap:6px}#issue{flex-shrink:0}
+@media(max-width:860px){#detail{max-height:none}.calGrid .day{width:36px;height:36px;min-height:36px}.calHead h3{font-size:16px}.calTools button{padding:0 7px}}
+@media(max-width:400px){.calGrid .day{width:34px;height:34px;min-height:34px;font-size:14px}.calKey{gap:10px}.calTools button{padding:0 5px}}
+</style></head>
+<body>
+<header><nav>
+ <div class="brand"><span class="mark"><img src="./logo.jpg" alt=""></span>正臻考勤 <span class="tag">交互预览</span></div>
+ <div class="actions">
+  <button id="settings" class="plain" aria-label="班次设置"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span>班次设置</span></button>
+  <div class="separator"></div>
+  <select id="who" aria-label="切换模拟身份"><option value="1">林主管 · 管理员</option><option value="2">许晴 · 员工</option><option value="3">陈浩 · 员工</option></select>
+ </div>
+</nav></header>
+<main><div style="font-size:13px;color:#586569;margin-bottom:12px">模拟数据 · 刷新后重置，请勿填写真实信息</div>
+<section class="dayOverview">
+ <div><div class="date" id="date"></div><div class="time" id="clock">--:--:--</div><p id="last">正在读取今日记录…</p></div>
+ <div class="schedule">
+  <div class="shiftLabels"><div><small>上午</small><strong id="am"></strong></div><div><small>下午</small><strong id="pm"></strong></div><div><small>晚上</small><strong id="night"></strong></div></div>
+  <div class="track" aria-hidden="true"><i></i></div>
+ </div>
+ <div class="scan"><button id="punch" class="primary"><svg viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M3 12h18"/></svg>模拟扫码打卡</button><button class="link" id="outside">模拟超出范围</button></div>
+</section>
+<section class="heading flex"><h2 id="heading">考勤汇总</h2><div class="actions"><input type="month" id="month" aria-label="选择考勤月份">
+<button id="add"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg>补卡</button>
+<button class="primary" id="download"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>导出 Excel</button></div></section>
+<div class="cards">
+ <article>
+ <div class="calHead"><h3 id="calTitle">考勤日历</h3><div class="calTools"><button id="all" hidden>全员</button><button class="arrow" id="prev" aria-label="上个月">‹</button><button id="today">今天</button><button class="arrow" id="next" aria-label="下个月">›</button></div></div>
+ <div class="stat" id="stats"></div>
+ <div class="calGrid" id="grid" role="group" aria-label="选择日期查看明细"></div>
+ <div class="calKey"><span>有打卡</span><span class="issue">待核实</span><small id="calTip">点日期查看明细</small><button id="clearDate" class="ghost" hidden>查看整月</button></div>
+ <table><thead><tr><th>姓名</th><th>出勤天数</th><th>加班时长</th><th>待核天数</th></tr></thead><tbody id="summary"></tbody></table>
+ <div id="rule"></div></article>
+ <article><div class="flex section-head" id="detailTitle"><h3 id="title" aria-live="polite">进出明细</h3><button id="issue" class="ghost" aria-pressed="false">只看待核</button></div><div id="detail"></div></article>
+</div>
+<footer>交互预览 · 数据与位置均为模拟，刷新页面即可重置。请勿填写真实信息。</footer>
+</main>
+<dialog id="modal"><form id="form"><h3 id="modalTitle"></h3><div id="body"></div><div id="err" class="err"></div><div class="actions"><button type="button" id="cancel">取消</button><button class="primary" id="ok">保存</button></div></form></dialog><div class="msg" hidden id="msg" role="status"></div>
+<script src="./calendar.js"></script><script src="./fflate.js"></script>
+<script>
+const $=id=>document.getElementById(id), esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const hours=x=>Math.floor(x/3600)+':'+String(Math.floor(x/60)%60).padStart(2,'0')
+let me,today,rule,report,only=false,filter=0,timer,serial=0
+function notify(s){clearTimeout(timer);$('msg').hidden=false;$('msg').textContent=s;timer=setTimeout(()=>$('msg').hidden=true,4500)}
+// Public demo. Everything is simulated and discarded on refresh.
+const roster=['林主管','许晴','陈浩'].map((Name,j)=>({ID:j+1,Name,Admin:j===0}))
+const beijing=()=>new Date(Date.now()+28800000).toISOString()
+let schedule={AM:'08:00',Noon:'11:00',PM:'12:00',End:'17:00',Night:'18:00',OT:''}
+let nextID=0
+const entries=[]
+function pushEvent(User,Date,Clock,Kind,Note='模拟扫码'){
+ const e={ID:++nextID,User,Date,Clock,Kind,Note}
+ entries.push(e)
+ return e
+}
+for(let ago=1;ago<=63;ago++){
+ const day=new Date(Date.now()+28800000-ago*86400000)
+ if(day.getUTCDay()===0 && ago>2)continue
+ for(const User of [2,3]){
+  const times=[User===2?'07:54':'07:58','11:00','11:57','17:02','18:00','20:30']
+  times.slice(0,(ago+User)%3?4:6).forEach((clock,j)=>{
+   if(User===3&&j===1&&ago%11===1)return
+   pushEvent(User,day.toISOString().slice(0,10),clock+':00',j%2?'出':'入')
+  })
+ }
+}
+function simulate(month){
+ const totals=roster.filter(s=>me.Admin||me.ID===s.ID).map(s=>({...s,Days:0,Issues:0,Seconds:0}))
+ const days=[]
+ const sec=s=>s.split(':').reduce((n,v,i)=>n+(+v)*[3600,60,1][i],0)
+ for(const t of totals){
+  const dates=new Map()
+  for(const event of entries){
+   if(event.User!==t.ID||!event.Date.startsWith(month+'-'))continue
+   if(!dates.has(event.Date))dates.set(event.Date,[])
+   dates.get(event.Date).push(event)
+  }
+  for(const [Date,Events] of dates){
+   Events.sort((a,b)=>a.Clock.localeCompare(b.Clock)||a.ID-b.ID)
+   let start=null,am=false,pm=false,Seconds=0,err=''
+   for(const e of Events){
+    const end=sec(e.Clock)
+    if(e.Kind==='入'){if(start!==null)err='缺离开卡';start=end;continue}
+    if(start===null){err='缺进入卡';continue}
+    if(end<=start)err='时间待核'
+    else{
+     am ||= start<sec(schedule.Noon)&&end>sec(schedule.AM)
+     pm ||= start<sec(schedule.End)&&end>sec(schedule.PM)
+     if(schedule.OT)Seconds+=Math.max(0,end-Math.max(start,sec(schedule.OT)))
+    }
+    start=null
+   }
+   if(start!==null&&Date!==today)err='缺离开卡'
+   const Days=(Number(am)+Number(pm))/2, Issues=Number(!!err)
+   days.push({User:t.ID,Date,Events,Days,Seconds,Issues,Status:err||(start===null?'已完成':'在岗')})
+   t.Days+=Days;t.Seconds+=Seconds;t.Issues+=Issues
+  }
+ }
+ return {Month:month,Totals:totals,Days:days.sort((a,b)=>b.Date.localeCompare(a.Date)||b.Issues-a.Issues)}
+}
+async function api(path,v={}){
+ if(path==='login')return {Me:roster[v.User-1]}
+ if(path==='me')return {Today:beijing().slice(0,10),Rule:schedule}
+ if(path==='report')return simulate(v.Month)
+ if(path==='punch'){
+  if(v.Lat!==30)throw Error('超出打卡范围，请到现场重试')
+  const day=beijing().slice(0,10), clock=beijing().slice(11,19)
+  const prev=entries.filter(e=>e.User===me.ID&&e.Date===day).sort((a,b)=>a.Clock.localeCompare(b.Clock)).at(-1)
+  if(prev&&!v.Kind&&prev.Clock.slice(0,5)===clock.slice(0,5))return {Confirm:true,Message:'刚刚已经打过卡，请确认这次是进入还是离开。'}
+  const event=pushEvent(me.ID,day,clock,v.Kind||(prev?.Kind==='入'?'出':'入'))
+  return {Message:'模拟打卡成功',Event:event}
+ }
+ if(!me.Admin)throw Error('请切换管理员身份')
+ if(path==='correct'){
+  if(!v.Note.trim())throw Error('请填写模拟原因')
+  if(v.Kind!=='撤'&&v.Day+'T'+v.Time>beijing().slice(0,16))throw Error('不能补未来的时间')
+  const index=entries.findIndex(e=>e.ID===v.Target)
+  if(index>=0)entries.splice(index,1)
+  if(v.Kind!=='撤')pushEvent(v.User,v.Day,v.Time+':00',v.Kind,v.Note)
+  return
+ }
+ if(path==='rule'){
+  const r=v.Rule
+  if(!(r.AM<r.Noon&&r.Noon<r.PM&&r.PM<r.End&&r.End<r.Night&&(!r.OT||r.OT>=r.End)))throw Error('请检查班次顺序')
+  schedule=r;return
+ }
+ throw Error('未知演示操作')
+}
+
+function act(id,fn){$(id).onclick=async e=>{try{$(id).disabled=true;await fn(e)}catch(e){notify(e.message)}finally{$(id).disabled=false}}}
+function dialog(title,body,fn,save='保存'){
+ $('modalTitle').textContent=title;$('body').innerHTML=body;$('ok').textContent=save;$('err').textContent='';$('modal').showModal()
+ $('form').onsubmit=async e=>{e.preventDefault();$('ok').disabled=true;try{await fn(Object.fromEntries(new FormData(e.target)));$('modal').close()}catch(e){$('err').textContent=e.message}finally{$('ok').disabled=false}}
+}
+act('cancel',()=>$('modal').close())
+async function login(){
+ const r=await api('login',{User:Number($('who').value)});me=r.Me;filter=0;only=false;selected=''
+ for(const id of ['settings','add','download'])$(id).hidden=!me.Admin
+ $('heading').textContent=me.Admin?'考勤汇总':'我的考勤';await load(true)
+}
+async function load(current=false){
+ const n=++serial
+ const a=await api('me');if(n!==serial)return;today=a.Today;rule=a.Rule
+ $('date').textContent=today.slice(5).replace('-',' 月 ')+' 日　星期'+'日一二三四五六'[new Date(today+'T00:00:00Z').getUTCDay()]
+ $('am').textContent=rule.AM+' – '+rule.Noon;$('pm').textContent=rule.PM+' – '+rule.End;$('night').textContent=rule.Night+' 起';tick()
+ $('month').min=ZCalendar.firstMonth;$('month').max=today.slice(0,7)
+ if(current){$('month').value=today.slice(0,7);selected='';only=false}
+ const month=$('month').value
+ const data=await api('report',{Month:month});if(n!==serial)return;report=data
+ const d=report.Days.find(d=>d.User===me.ID&&d.Date===today)
+ $('last').textContent=month!==today.slice(0,7)?'模拟扫码将记入今天':d?'最近一次　'+d.Events.at(-1).Clock+' '+d.Events.at(-1).Kind+'　·　'+d.Status:'今日暂无打卡记录'
+ $('rule').textContent=rule.OT?'加班从 '+rule.OT+' 起算':'晚间按正常出勤记录，不计加班'
+ render()
+}
+const nameOf=id=>report.Totals.find(t=>t.ID===id)?.Name||''
+let selected=''
+function drawCalendar(){
+ const month=report.Month
+ const cells=ZCalendar.calendar(month,today,report.Days,filter)
+ $('prev').disabled=month<=ZCalendar.firstMonth
+ $('next').disabled=month>=today.slice(0,7)
+ $('calTitle').textContent=filter?nameOf(filter)+' · 考勤日历':'考勤日历'
+ $('clearDate').hidden=!selected
+ $('calTip').hidden=!!selected
+ $('grid').innerHTML=ZCalendar.weekdays.map(d=>'<small>'+d+'</small>').join('')+cells.map(c=>c.day?
+ `<button aria-label="${c.label}" class="day ${c.mark} ${c.today?'today':''}" data-date="${c.date}" ${c.disabled?'disabled':''} aria-pressed="${selected===c.date}" ${c.today?'aria-current="date"':''}>${c.day}</button>`:'<span></span>').join('')
+}
+function pickDate(date){
+ selected=date===selected?'':date;only=false;render()
+ if(selected&&matchMedia('(max-width:860px)').matches)$('detailTitle').scrollIntoView({block:'start'})
+ $('grid').querySelector('[data-date="'+date+'"]')?.focus({preventScroll:true})
+}
+$('grid').onclick=e=>{if(e.target.dataset.date&&!e.target.disabled)pickDate(e.target.dataset.date)}
+act('clearDate',()=>pickDate(''))
+async function navigate(month,date=''){
+ if(!report||month<ZCalendar.firstMonth||month>today.slice(0,7)){
+  if(report)$('month').value=report.Month
+  return
+ }
+ const old=selected
+ only=false;selected=date;$('month').value=month
+ try{await load()}catch(err){selected=old;$('month').value=report.Month;throw err}
+}
+act('prev',()=>navigate(ZCalendar.adjacent(report.Month,-1)))
+act('next',()=>navigate(ZCalendar.adjacent(report.Month,1)))
+act('today',()=>navigate(today.slice(0,7),today))
+function stamps(d){
+ const pairs=[]
+ for(const e of d.Events){
+  const last=pairs.at(-1)
+  if(e.Kind==='出'&&last?.length===1&&last[0].Kind==='入')last.push(e)
+  else pairs.push([e])
+ }
+ return pairs.map(pair=>`<div class="stampPair">${pair.map(e=>`<button class="entry ${e.Kind==='出'?'out':''}" title="${esc(e.Note)} · ${e.Clock}" data-id="${e.ID}" ${me.Admin?'':'disabled'}><i>${e.Kind}</i>${e.Clock.slice(0,5)}</button>`).join('')}</div>`).join('')
+}
+function render(){
+ drawCalendar()
+ const sum=key=>report.Totals.filter(t=>!filter||t.ID===filter).reduce((v,t)=>v+t[key],0)
+ $('stats').innerHTML=`<div>出勤合计（天）<b>${sum('Days')}</b></div><div>加班合计<b>${hours(sum('Seconds'))}</b></div><div class="${sum('Issues')?'attention':''}">待核（人天）<b>${sum('Issues')}</b></div>`
+ $('summary').innerHTML=report.Totals.map(t=>`<tr data-active="${filter===t.ID}"><td><button data-user="${t.ID}">${esc(t.Name)}</button></td><td>${t.Days}</td><td>${hours(t.Seconds)}</td><td class="${t.Issues?'alertNum':''}">${t.Issues}</td></tr>`).join('')
+ $('title').textContent=(selected?selected.slice(5).replace('-',' / ')+' · ':'')+'进出明细'
+ $('all').hidden=!filter
+ $('issue').setAttribute('aria-pressed',String(only))
+ $('detail').innerHTML=ZCalendar.matches(report.Days,filter,selected,only).map(d=>`<div class="line">
+  <div class="flex"><div class="who"><strong>${esc(nameOf(d.User))}</strong><small>${d.Date.slice(5).replace('-',' / ')}</small><span class="state ${d.Issues?'warn':''}">${d.Status}</span></div>
+  ${me.Admin?`<button class="supplement" data-add="${d.User}" data-day="${d.Date}">补卡</button>`:''}</div>
+  <div class="punches">${stamps(d)}</div></div>`).join('')||'<div class="empty">暂无对应记录</div>'
+ $('detail').scrollTop=0
+}
+$('summary').onclick=e=>{if(e.target.dataset.user){filter=filter===+e.target.dataset.user?0:+e.target.dataset.user;only=false;render()}}
+act('all',()=>{filter=0;only=false;render()});act('issue',()=>{only=!only;render()})
+$('month').onchange=()=>navigate($('month').value).catch(e=>notify(e.message));$('who').onchange=()=>login().catch(e=>notify(e.message))
+const field=(title,key,v,type='time',props='')=>`<label>${title}<input type="${type}" name="${key}" required value="${esc(v)}" ${props}></label>`
+function fix(uid,day,stamp){
+ const pick=stamp?esc(nameOf(uid)):`<select name="User">${report.Totals.map(t=>`<option value="${t.ID}" ${uid===t.ID?'selected':''}>${esc(t.Name)} · ${t.ID}</option>`).join('')}</select>`
+ dialog(stamp?'更正打卡':'补充打卡',`<label>员工　${pick}</label>`+field('日期','Day',day,'date','max="'+today+'" '+(stamp?'readonly':''))+field('打卡时间','Time',stamp?stamp.Clock.slice(0,5):'11:00')+`<label>方向<select name="Kind"><option value="出">离开</option><option value="入" ${stamp?.Kind==='入'?'selected':''}>进入</option>${stamp?'<option value="撤">撤销此记录</option>':''}</select></label>`+field('更正原因','Note','','text','maxlength="100"'),async v=>{await api('correct',{...v,User:+v.User||uid,Target:stamp?.ID||0});$('month').value=v.Day.slice(0,7);if(selected)selected=v.Day;only=false;await load();notify('已保存并重算')})
+}
+$('detail').onclick=e=>{
+ const p=e.target.closest('button')?.dataset;if(!p||!me.Admin)return
+ if(p.add)return fix(+p.add,p.day)
+ for(const d of report.Days){const stamp=d.Events.find(a=>a.ID===+p.id);if(stamp)return fix(d.User,d.Date,stamp)}
+}
+act('add',()=>fix(filter||me.ID,selected||(report.Month===today.slice(0,7)?today:report.Month+'-01')))
+act('settings',()=>dialog('班次设置','<div class="rule">'+[['上午上班','AM'],['上午下班','Noon'],['下午上班','PM'],['下午下班','End'],['晚上上班','Night']].map(([label,k])=>field(label,k,rule[k])).join('')+'</div><label>加班起点（留空则按正常工作处理）<input type="time" name="OT" value="'+rule.OT+'"></label><small>仅调整当前页面的模拟班次，刷新后恢复默认。</small>',async Rule=>{await api('rule',{Rule});await load();notify('班次已保存')}))
+async function punch(out){
+ const v={Lat:out?31:30,Lon:120,Accuracy:5,Scan:Math.floor(Date.now()/1000)}
+ async function send(Kind=''){const r=await api('punch',{...v,Kind})
+ if(r.Confirm){dialog('请确认本次进出方向',`<p>${r.Message}</p><select name="Kind"><option value="入">进入</option><option value="出">离开</option></select>`,d=>send(d.Kind),'确认打卡');return}
+ await load(true);notify(r.Message+' · '+r.Event.Clock+' '+r.Event.Kind)}
+ await send()
+}
+act('punch',()=>punch(false));act('outside',()=>punch(true))
+function downloadDemo(){
+ const names=id=>nameOf(id)
+ const sheets=[
+ ['月度汇总',['姓名','出勤天数','加班时长','待核天数','月份'],report.Totals.map(t=>[t.Name,t.Days,hours(t.Seconds),t.Issues,report.Month])],
+ ['每日明细',['姓名','日期','出勤天数','加班时长','状态'],report.Days.map(d=>[names(d.User),d.Date,d.Days,hours(d.Seconds),d.Status])],
+ ['模拟记录',['姓名','日期','打卡时间','方向','说明'],report.Days.flatMap(d=>d.Events.map(e=>[names(d.User),d.Date,e.Clock,e.Kind,e.Note]))]
+ ]
+ const files={},xml=(name,text)=>files[name]=fflate.strToU8('<?xml version="1.0" encoding="UTF-8"?>'+text)
+ const ns='http://schemas.openxmlformats.org/', ss=ns+'spreadsheetml/2006/main', rel=ns+'officeDocument/2006/relationships', links=ns+'package/2006/relationships'
+ const mime='application/vnd.openxmlformats-officedocument.spreadsheetml'
+ const each=fn=>sheets.map(([name],i)=>fn(i+1,name)).join('')
+ xml('[Content_Types].xml','<Types xmlns="'+ns+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/xl/workbook.xml" ContentType="'+mime+'.sheet.main+xml"/>'+each(i=>'<Override PartName="/xl/worksheets/sheet'+i+'.xml" ContentType="'+mime+'.worksheet+xml"/>')+'</Types>')
+ xml('_rels/.rels','<Relationships xmlns="'+links+'"><Relationship Id="rId1" Type="'+rel+'/officeDocument" Target="xl/workbook.xml"/></Relationships>')
+ xml('xl/workbook.xml','<workbook xmlns="'+ss+'" xmlns:r="'+rel+'"><sheets>'+each((i,n)=>'<sheet name="'+n+'" sheetId="'+i+'" r:id="rId'+i+'"/>')+'</sheets></workbook>')
+ xml('xl/_rels/workbook.xml.rels','<Relationships xmlns="'+links+'">'+each(i=>'<Relationship Id="rId'+i+'" Type="'+rel+'/worksheet" Target="worksheets/sheet'+i+'.xml"/>')+'</Relationships>')
+ sheets.forEach(([,head,rows],i)=>{
+ const data=[head,...rows].map(row=>'<row>'+row.map(v=>typeof v==='number'?'<c><v>'+v+'</v></c>':'<c t="inlineStr"><is><t>'+esc(v)+'</t></is></c>').join('')+'</row>').join('')
+ xml('xl/worksheets/sheet'+(i+1)+'.xml','<worksheet xmlns="'+ss+'"><cols><col min="1" max="5" width="20" customWidth="1"/></cols><sheetData>'+data+'</sheetData></worksheet>')
+ })
+ const url=URL.createObjectURL(new Blob([fflate.zipSync(files)],{type:mime+'.sheet'}))
+ const a=document.createElement('a');a.download='正臻考勤_模拟数据_'+report.Month+'.xlsx';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)
+}
+act('download',downloadDemo)
+
+function tick(){
+ const now=new Date(Date.now()+28800000).toISOString().slice(11,19)
+ $('clock').innerHTML=now.slice(0,5)+'<span>'+now.slice(5)+'</span>'
+ if(rule){
+  const minutes=t=>60*Number(t.slice(0,2))+Number(t.slice(3,5))
+  const offset=(minutes(now)-minutes(rule.AM))/(minutes(rule.Night)-minutes(rule.AM))
+  document.querySelector('.track').style.setProperty('--elapsed',Math.max(0,Math.min(offset,1))*100+'%')
+ }
+}
+tick();setInterval(tick,1000);login().catch(e=>notify(e.message))
+</script></body></html>
